@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, Check, ChevronDown,
   ChevronRight, CircleHelp, Command, Compass, FileText, FolderKanban, GitBranch,
@@ -24,7 +24,17 @@ const navItems: { label: View; icon: typeof Home }[] = [
 
 function App() {
   const [view, setView] = useState<View>("Overview");
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>(() => {
+    try {
+      const saved = localStorage.getItem("nexus.tasks");
+      return saved ? (JSON.parse(saved) as Task[]) : initialTasks;
+    } catch {
+      return initialTasks;
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem("nexus.tasks", JSON.stringify(tasks));
+  }, [tasks]);
   const [query, setQuery] = useState("");
   const [newTask, setNewTask] = useState("");
   const [showComposer, setShowComposer] = useState(false);
